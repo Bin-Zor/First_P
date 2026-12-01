@@ -1,2 +1,52 @@
-# First_P
-Vs1
+# PeopleDesk — Employee Management System
+
+A compact full-stack portfolio demo for employee administration, built with C# / ASP.NET Core (.NET 10), a REST API and a responsive German-language web UI. No external NuGet or JavaScript packages are required.
+
+## Deutsch
+
+- Mitarbeitende anlegen, bearbeiten, löschen und suchen (CRUD).
+- Übersicht über Mitarbeitende und Abteilungen.
+- Serverseitige Eingabevalidierung und HTTP-Statuscodes.
+- Lokale JSON-Persistenz mit synchronisierten Schreibzugriffen.
+- Responsive Oberfläche ohne JavaScript-Framework.
+
+### Starten
+
+Voraussetzungen: .NET 10 SDK; Python 3 optional für den Smoke-Test.
+
+    dotnet restore
+    dotnet run --urls http://127.0.0.1:5080
+
+Im Browser http://127.0.0.1:5080 öffnen.
+
+In einem zweiten Terminal:
+
+    python tests/smoke.py
+
+Der Test erstellt einen Demo-Datensatz, prüft CRUD und Validierung und entfernt ihn wieder.
+
+## English
+
+PeopleDesk separates HTTP endpoints, input validation, persistence and the web UI. Data is saved in App_Data/employees.json, excluded from Git. The project is intended as a local learning demo, not a production HR system.
+
+### API
+
+| Method | Path | Success |
+| --- | --- | --- |
+| GET | /api/employees | 200 |
+| GET | /api/employees/{id} | 200 |
+| POST | /api/employees | 201 |
+| PUT | /api/employees/{id} | 200 |
+| DELETE | /api/employees/{id} | 204 |
+
+Invalid input returns 400; missing records return 404.
+
+### Architecture
+
+Browser (HTML/CSS/JS) → ASP.NET Core Minimal API → EmployeeStore → JSON file.
+
+### Limitations
+
+No authentication, authorization, database migrations, or multi-instance coordination. Use only synthetic data and keep the service on localhost. A production deployment would require access control, HTTPS, a relational database, auditing and privacy safeguards. Runtime verification requires the .NET SDK; the included smoke test is a runnable test, not evidence that tests have passed.
+
+This portfolio demo was developed with AI assistance; review and understand the implementation before presenting it.
