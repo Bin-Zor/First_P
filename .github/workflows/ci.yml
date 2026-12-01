@@ -1,4 +1,4 @@
-name: Build and smoke test
+name: Build, test and package
 on:
   push:
     branches: [main]
@@ -9,26 +9,37 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Restore and build
         run: |
           dotnet restore
-          dotnet build -c Release --no-restore
-      - name: Start app and test HTTP API
-        shell: bash
+          dotnet build -c Release --no-restore -warnaserror
+      - name: Publish portable package
+        run: dotnet publish -c Release --no-build -o "$RUNNER_TEMP/peopledesk"
+      - name: Check JavaScript and Python syntax
         run: |
-          set -euo pipefail
-          dotnet run -c Release --no-build --urls http://127.0.0.1:5080 > server.log 2>&1 &
-          pid=$!
-          trap 'kill "$pid" 2>/dev/null || true; cat server.log' EXIT
-          for i in {1..30}; do
-            if curl -fsS http://127.0.0.1:5080/api/employees >/dev/null; then break; fi
-            sleep 1
-          done
-          curl -fsS http://127.0.0.1:5080/ >/dev/null
-          python3 tests/smoke.py
+          node --check wwwroot/app.js
+          python -m py_compile tests/smoke.py tests/integration.py
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Integration and browser tests on published package
+        run: python tests/integration.py "$RUNNER_TEMP/peopledesk"
+      - name: Add startup instructions
+        run: cp docs/RUN.md "$RUNNER_TEMP/peopledesk/RUN.md"
+      - name: Upload verified application
+        uses: actions/upload-artifact@v4
+        with:
+          name: PeopleDesk-portable
+          path: ${{ runner.temp }}/peopledesk
+          retention-days: 30
+          if-no-files-found: error

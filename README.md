@@ -25,6 +25,10 @@ In einem zweiten Terminal:
 
 Der Test erstellt einen Demo-Datensatz, prüft CRUD und Validierung und entfernt ihn wieder.
 
+### Automatische Tests und Download
+
+[GitHub Actions](https://github.com/Bin-Zor/First_P/actions) builds, publishes and tests the application. A successful run includes the **PeopleDesk-portable** artifact. See [Startanleitung](docs/RUN.md) and [Qualitätssicherung](docs/QUALITY.md).
+
 ## English
 
 PeopleDesk separates HTTP endpoints, input validation, persistence and the web UI. Data is saved in App_Data/employees.json, excluded from Git. The project is intended as a local learning demo, not a production HR system.
@@ -47,6 +51,6 @@ Browser (HTML/CSS/JS) → ASP.NET Core Minimal API → EmployeeStore → JSON fi
 
 ### Limitations
 
-No authentication, authorization, database migrations, or multi-instance coordination. Use only synthetic data and keep the service on localhost. A production deployment would require access control, HTTPS, a relational database, auditing and privacy safeguards. Runtime verification requires the .NET SDK; the included smoke test is a runnable test, not evidence that tests have passed.
+No authentication, authorization, database migrations, or multi-instance coordination. Use only synthetic data and keep the service on localhost. A production deployment would require access control, HTTPS, a relational database, auditing and privacy safeguards. The initial GitHub Actions build and smoke test passed. Expanded integration and browser checks run in CI; consult the latest run for its actual result.
 
 This portfolio demo was developed with AI assistance; review and understand the implementation before presenting it.

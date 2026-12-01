@@ -1,9 +1,22 @@
 using EmployeeManager;
-using Microsoft.AspNetCore.Http.HttpResults;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddSingleton(new EmployeeStore(Path.Combine(builder.Environment.ContentRootPath, "App_Data", "employees.json")));
+builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 16 * 1024);
+var dataFile = builder.Configuration["PeopleDesk:DataFile"]
+    ?? Path.Combine(builder.Environment.ContentRootPath, "App_Data", "employees.json");
+builder.Services.AddSingleton(new EmployeeStore(Path.GetFullPath(dataFile)));
 var app = builder.Build();
+app.Use(async (context, next) =>
+{
+    var headers = context.Response.Headers;
+    headers["X-Content-Type-Options"] = "nosniff";
+    headers["X-Frame-Options"] = "DENY";
+    headers["Referrer-Policy"] = "no-referrer";
+    headers["Content-Security-Policy"] = "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+    if (context.Request.Path.StartsWithSegments("/api"))
+        headers["Cache-Control"] = "no-store";
+    await next();
+});
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
