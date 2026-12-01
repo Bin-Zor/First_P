@@ -1,0 +1,34 @@
+name: Build and smoke test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restore and build
+        run: |
+          dotnet restore
+          dotnet build -c Release --no-restore
+      - name: Start app and test HTTP API
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet run -c Release --no-build --urls http://127.0.0.1:5080 > server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat server.log' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:5080/api/employees >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:5080/ >/dev/null
+          python3 tests/smoke.py
